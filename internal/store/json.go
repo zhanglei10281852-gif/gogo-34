@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 
 	"gridflex/internal/config"
 	"gridflex/internal/model"
@@ -23,6 +24,7 @@ const (
 
 type Store struct {
 	dir string
+	mu  sync.Mutex
 }
 
 func New(dir string) (*Store, error) {
@@ -41,6 +43,8 @@ func (s *Store) Directory() string {
 }
 
 func (s *Store) SaveInput(value model.Scenario) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	config.Normalize(&value)
 	if err := config.Validate(value); err != nil {
 		return fmt.Errorf("validate %s: %w", InputFile, err)
@@ -49,18 +53,26 @@ func (s *Store) SaveInput(value model.Scenario) error {
 }
 
 func (s *Store) SaveBaseline(value model.Baseline) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	return s.writeJSON(BaselineFile, value)
 }
 
 func (s *Store) SavePlan(value model.Plan) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	return s.writeJSON(PlanFile, value)
 }
 
 func (s *Store) SaveSettlement(value model.Settlement) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	return s.writeJSON(SettlementFile, value)
 }
 
 func (s *Store) SaveAudit(value model.AuditSnapshot) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	return s.writeJSON(AuditFile, value)
 }
 

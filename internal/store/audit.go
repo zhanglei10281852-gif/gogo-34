@@ -35,6 +35,9 @@ type auditRootPayload struct {
 }
 
 func (s *Store) CreateAudit() (model.AuditSnapshot, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	scenario, err := s.LoadInput()
 	if err != nil {
 		return model.AuditSnapshot{}, err
